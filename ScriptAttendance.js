@@ -214,6 +214,10 @@ async function openAttendanceWindow(view = 0) {
       });
 
     SHOW_SPECIFIC_DIV("stdAttendanceContainer");
+  } catch (err) {
+    SHOW_ERROR_POPUP(
+      `⚠️ Unable to open attendance window!\n\nERROR: ${err.message}`,
+    );
   } finally {
     IsLoading(false);
   }
