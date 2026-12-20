@@ -1,488 +1,461 @@
-/*Dynamic dropdown started*/
+/* ==========================================================================
+   Multi-select dropdown (CREATE_MULTI_SELECT_DROPDOWN*): student picker
+   with search, filters, categories and key filters. The list opens in the
+   page flow, below its button, not as a floating layer.
+   ========================================================================== */
+.dynamic-dropdown-container {
+  margin: 14px 0 12px;
+}
+
 .dynamic-dropdown {
   position: relative;
-  display: block; /* 🔥 change */
-  width: 98%; /* 🔥 change */
+  display: block;
+  width: 100%;
 }
 
-/* BUTTON */
-.dynamic-dropdown-content button {
-  border: 1px solid #e0c3a3;
-  background: #fff;
-  padding: 6px 10px;
-  border-radius: 20px;
-  cursor: pointer;
-  font-size: 12px;
-}
-
-.dynamic-dropdown-content button:hover {
-  background: #f3e2cc;
-}
-
+/* The toggle reads like a select */
 .dynamic-dropdown-btn {
-  background: #fffaf3;
-  border: 1px solid #e0c3a3;
-  border-radius: 10px;
-  padding: 10px;
-  font-weight: 500;
-  transition: all 0.2s ease;
-  width: 99%;
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 42px 12px 14px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink-900);
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center / 18px no-repeat;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .dynamic-dropdown-btn:hover {
-  background: #f3e2cc;
-}
-
-/* DROPDOWN */
-.dropdown-search-wrapper {
-  position: sticky;
-  top: 0;
-  background: #fffaf3;
-  padding-bottom: 6px;
-  z-index: 10;
-
-  width: 100%;
-  box-sizing: border-box;
-
-  position: sticky;
-  display: block;
-
-  position: relative; /* 🔥 MOST IMPORTANT */
-}
-
-.dropdown-clear-search-btn {
-  position: absolute;
-  right: 10px;
-  top: 45%;
-  transform: translateY(-50%);
-
-  cursor: pointer;
-  color: #cc0000;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.dropdown-clear-search-btn:hover {
-  color: #990000;
-}
-
-.dropdown-search-box {
-  width: 100%;
-  padding: 10px 35px 10px 12px; /* space for ❌ */
-  border-radius: 8px;
-  border: 1px solid #e0c3a3;
-  font-size: 14px;
-  background: #ffffff;
-
-  box-sizing: border-box; /* 🔥 IMPORTANT */
-}
-
-.dropdown-search-box:focus {
-  border-color: #d4a373;
-  box-shadow: 0 0 0 2px rgba(212, 163, 115, 0.2);
+  border-color: var(--brand-500);
 }
 
 .dynamic-dropdown-content {
-  display: none;
   position: relative;
-  top: auto;
-  left: auto;
-
+  z-index: auto;
+  display: none;
   width: 100%;
-  margin-top: 12px;
-
-  background: #fffaf3;
-  border-radius: 12px;
-  border: 1px solid #e0c3a3;
-
-  max-height: 260px;
-  overflow-y: auto;
-
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-  padding: 8px;
-}
-
-.dynamic-dropdown-container {
-  margin-bottom: 15px;
-}
-
-/* ITEMS */
-.dynamic-dropdown-content label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  padding: 8px 10px;
-  border-radius: 8px;
-
-  cursor: pointer;
-  font-size: 13px;
-
-  transition: all 0.2s ease;
-}
-
-/* Hover effect */
-.dynamic-dropdown-content label:hover {
-  background: #f3e2cc;
-}
-
-/* ✅ Selected item highlight */
-.dynamic-dropdown-content input[type="checkbox"]:checked + * {
-  font-weight: 600;
-}
-
-.dynamic-dropdown-content label:has(input:checked) {
-  background: #e8d5b7;
-}
-
-.dynamic-dropdown-content input[type="checkbox"] {
-  width: auto;
-}
-
-.dynamic-dropdown-content::-webkit-scrollbar {
-  width: 6px;
-}
-
-.dynamic-dropdown-content::-webkit-scrollbar-thumb {
-  background: #d4a373;
-  border-radius: 10px;
-}
-
-.dynamic-dropdown-content::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.dynamic-dropdown-container {
-  min-height: auto;
-  height: auto;
-  transition: all 0.25s ease;
-}
-
-/* CATEGORY HEADER - MODERN LOOK */
-.dropdown-category-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 14px;
+  max-height: 400px;
   margin-top: 8px;
-  border-radius: 10px;
-  background: #f5e6d3;
-  border: 1px solid #e0c3a3;
+  padding: 8px 8px 14px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Search ---------- */
+.dropdown-search-wrapper {
+  position: sticky;
+  top: -8px;
+  z-index: 3;
+  margin: -8px -8px 6px;
+  padding: 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+/* The input has no type attribute, so it gets no base field styles: all here */
+input.dropdown-search-box {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 44px 10px 42px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink-900);
+  background: var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 14px center / 18px no-repeat;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+
+input.dropdown-search-box:focus {
+  background-color: var(--surface);
+  border-color: var(--brand-600);
+  box-shadow: var(--ring);
+}
+
+/* Sits inside the search field, on its right */
+.dropdown-clear-search-btn {
+  position: absolute;
+  top: 50%;
+  right: 18px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
+  color: var(--ink-500);
+  background: var(--line);
+  border-radius: 50%;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transform: translateY(-50%);
 }
 
-/* Hover */
-.dropdown-category-header:hover {
-  background: #ecd3b2;
+.dropdown-clear-search-btn:hover {
+  color: var(--danger-700);
+  background: var(--danger-100);
 }
 
-/* TEXT */
-.dropdown-category-text {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: #5c3d1e;
-}
-
-/* ICON (RIGHT SIDE FIXED) */
-.dropdown-category-icon {
-  font-size: 16px; /* 🔥 increase size */
-  font-weight: bold;
-  color: #6b4f2b; /* darker for visibility */
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  min-width: 20px; /* 🔥 keeps spacing proper */
-  height: 20px;
-
-  transition: transform 0.25s ease;
-}
-/* ITEMS */
-.dropdown-category-items {
-  padding-left: 10px;
-  margin-top: 4px;
-}
-
-.dropdown-controlBar button {
-  background: #fff;
-}
-
-/* ACTIVE STATE */
-.dropdown-controlBar button.active-filter {
-  background: #d4a373;
-  color: #fff;
-  font-weight: 600;
-}
-
-/* Disabled label look */
-.dropdown-item:has(input:disabled) {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* Fallback (agar :has support issue ho) */
-.dropdown-item input:disabled {
-  cursor: not-allowed;
-}
-
-.dropdown-item input:disabled + span,
-.dropdown-item input:disabled + text {
-  color: #888;
-}
-
-/* Better: pura label control */
-.dropdown-item.disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  background: #f5f5f5;
-}
-.dropdown-custom-tooltip {
-  position: fixed;
-  background: #333;
-  color: #fff;
-  padding: 6px 10px;
-  border-radius: 6px;
-  font-size: 12px;
-  z-index: 9999;
-  white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-
-/* 🔥 CONTROL BAR FIX */
+/* ---------- Control bar: select all, category switch, filter chips ---------- */
 .dynamic-dropdown-content .dropdown-controlBar {
   display: flex !important;
   flex-wrap: nowrap !important;
   align-items: center;
   gap: 8px;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
   overflow-x: auto;
   white-space: nowrap;
+  scrollbar-width: none;
 }
 
-/* fix buttons width issue */
-.dynamic-dropdown-content .dropdown-controlBar button {
-  display: inline-flex !important;
-  width: auto !important;
+.dropdown-controlBar::-webkit-scrollbar {
+  display: none;
 }
 
-/* =============================
-   KEY FILTER ONLY (SAFE)
-============================= */
-.dropdown-keyfilters {
-  margin: 8px 0px;
-  padding: 8px 0px;
-  border: 1px solid #d6bfa4;
-  border-radius: 10px;
-  background: #e9dfd3;
-}
-
-.dropdown-keyfilters .keyfilter-row {
-  display: flex;
-  align-items: center;
-  border: 1px solid #e0d2c2; /* soft beige border */
-  border-radius: 8px; /* rounded feel */
-  padding: 6px 8px; /* thoda breathing space */
-  margin-left: 6px;
-  margin-right: 6px;
-}
-
-.dropdown-keyfilters .keyfilter-title-inline {
-  min-width: 80px;
-  margin-left: 5px;
-  font-weight: 800;
+.dynamic-dropdown-content .dropdown-controlBar > label {
+  flex: none;
+  margin: 0;
+  padding: 6px 4px;
   font-size: 13px;
-  color: #4a3f35;
-  text-align: left;
-  margin-bottom: -8px;
+  font-weight: 600;
+  background: none;
 }
 
-.dropdown-keyfilters .keyfilter-options-inline {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.dynamic-dropdown-content .dropdown-controlBar > label:hover {
+  background: none;
 }
 
-.dropdown-keyfilters .keyfilter-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 8px;
-  background: #dcdcdc;
-  font-size: 12px;
-  cursor: pointer;
+.dynamic-dropdown-content button {
+  display: inline-flex !important;
+  flex: none;
+  width: auto !important;
+  min-height: 32px;
+  margin: 0;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink-700);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
 }
 
-.dropdown-keyfilters .keyfilter-chip:hover {
-  background: #d0c4b5;
+.dynamic-dropdown-content button:not(:disabled):hover {
+  filter: none;
+  background: var(--brand-50);
+  border-color: var(--brand-200);
 }
 
-.dropdown-keyfilters .keyfilter-chip input {
-  accent-color: #a86d3d;
+.dropdown-controlBar button.active-filter,
+.dropdown-controlBar button.active-filter:hover {
+  color: #fff;
+  background: var(--brand-700);
+  border-color: var(--brand-700);
 }
 
 .expand-collapse-btn {
-  font-size: 18px; /* try 18–22 */
-  padding: 4px 10px;
-  cursor: pointer;
   line-height: 1;
 }
 
+/* On / off switch: category-wise view */
 .dynamic-dropdown-switch-label-inline {
-  display: inline-flex;
+  display: inline-flex !important;
   align-items: center;
   gap: 8px;
   cursor: pointer;
   user-select: none;
-  font-size: 13px;
 }
 
-.dynamic-dropdown-switch-input {
+/* input. outranks the base input[type="checkbox"] style */
+input.dynamic-dropdown-switch-input {
   display: none;
 }
 
 .dynamic-dropdown-switch-slider {
-  width: 42px;
-  height: 22px;
-  background: #ccc;
-  border-radius: 50px;
   position: relative;
-  transition: 0.3s;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  background: var(--line-strong);
+  border-radius: 999px;
+  transition: background-color 0.25s ease;
 }
 
 .dynamic-dropdown-switch-slider::before {
   content: "";
   position: absolute;
-  width: 18px;
-  height: 18px;
-  left: 2px;
-  top: 2px;
-  background: white;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
   border-radius: 50%;
-  transition: 0.3s;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+  transition: transform 0.25s cubic-bezier(0.34, 1.3, 0.64, 1);
 }
 
 .dynamic-dropdown-switch-input:checked + .dynamic-dropdown-switch-slider {
-  background: #4caf50;
+  background: var(--brand-600);
 }
 
-.dynamic-dropdown-switch-input:checked
-  + .dynamic-dropdown-switch-slider::before {
-  transform: translateX(20px);
+.dynamic-dropdown-switch-input:checked + .dynamic-dropdown-switch-slider::before {
+  transform: translateX(16px);
 }
 
 .dynamic-dropdown-switch-text {
+  font-weight: 600;
+}
+
+/* ---------- Key filters (chips grouped by key) ---------- */
+.dropdown-keyfilters {
+  margin: 6px 0;
+  padding: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.dropdown-keyfilters .keyfilter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 4px;
+}
+
+.dropdown-keyfilters .keyfilter-row + .keyfilter-row {
+  border-top: 1px dashed var(--line-strong);
+}
+
+.dropdown-keyfilters .keyfilter-title-inline {
+  min-width: 80px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--ink-500);
+}
+
+.dropdown-keyfilters .keyfilter-options-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dynamic-dropdown-content .dropdown-keyfilters label.keyfilter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-700);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.dynamic-dropdown-content .dropdown-keyfilters label.keyfilter-chip:has(input:checked) {
+  color: var(--brand-800);
+  background: var(--brand-50);
+  border-color: var(--brand-500);
+}
+
+.dropdown-keyfilters .keyfilter-chip input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+}
+
+.dropdown-keyfilters .keyfilter-chip input[type="checkbox"]::before {
+  width: 9px;
+  height: 9px;
+}
+
+/* ---------- Categories ---------- */
+.dropdown-category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.dropdown-category-header:hover {
+  background: var(--brand-50);
+}
+
+.dropdown-category-text {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.dropdown-category-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  font-size: 15px;
+  color: var(--ink-500);
+  transition: transform 0.25s ease;
+}
+
+.dropdown-category-items {
+  margin-top: 4px;
+  padding-left: 8px;
+}
+
+/* ---------- Items ---------- */
+/* Desktop: two columns of tappable student cards; phones: one */
+.dropdown-category-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+  padding-left: 0;
+}
+
+/* Category view off: the category boxes step aside (display: contents) so
+   every student flows through one grid, with no gap after an odd category.
+   Categories a filter hides keep their inline display: none. */
+.dynamic-dropdown-content.is-flat .dropdown-category-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.dynamic-dropdown-content.is-flat .dropdown-category:not([style*="display: none"]),
+.dynamic-dropdown-content.is-flat .dropdown-category-items:not([style*="display: none"]) {
+  display: contents !important;
+}
+
+/* JS opens a category with an inline display: block; keep it a grid
+   (an inline display: none still closes it) */
+.dropdown-category-items[style*="display: block"] {
+  display: grid !important;
+}
+
+.dynamic-dropdown-content label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 14px;
   font-weight: 500;
+  color: var(--ink-900);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.dynamic-dropdown-content label.dropdown-item {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.dynamic-dropdown-content label.dropdown-item:hover {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+}
+
+.dynamic-dropdown-content label.dropdown-item:has(input:checked) {
+  background: var(--brand-50);
+  border-color: var(--brand-500);
+}
+
+.dynamic-dropdown-content label.dropdown-item:has(input:checked) .stu-id {
+  color: var(--brand-800);
+  background: var(--surface);
+  border-color: var(--brand-200);
+}
+
+.dynamic-dropdown-content label:hover {
+  background: var(--surface-2);
+}
+
+.dropdown-item:has(input:disabled),
+.dropdown-item.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dropdown-item input:disabled + span {
+  color: var(--ink-500);
+}
+
+/* Shown on tap over a locked item */
+.dropdown-custom-tooltip {
+  position: fixed;
+  z-index: 9999;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--ink-900);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
 }
 
 .dynamic-dropdown-copy-btn {
   position: absolute;
   top: 8px;
   right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 34px;
   height: 34px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
   border-radius: 50%;
-  background: white;
-  border: 1px solid #ccc;
-  display: flex;
-  justify-content: center;
-  align-items: center;
   cursor: pointer;
 }
 
-@media (min-width: 768px) {
-  .dynamic-dropdown-container {
-    min-height: auto;
-    height: auto;
-  }
-
-  .dynamic-dropdown-content {
-    max-height: 400px;
-    min-height: auto;
+@media (max-width: 640px) {
+  .dropdown-category-items,
+  .dynamic-dropdown-content.is-flat .dropdown-category-list {
+    grid-template-columns: 1fr;
   }
 }
+
 @media (max-width: 768px) {
-  .dynamic-dropdown-container {
-    min-height: auto;
-    height: auto;
-  }
-
-  .dynamic-dropdown {
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .dynamic-dropdown-btn {
-    width: 96%;
-    font-size: 14px;
-    padding: 12px;
-  }
-
   .dynamic-dropdown-content {
-    width: 97%;
-    border-radius: 10px;
-    max-height: 43vh;
-    min-height: auto;
+    max-height: 50vh;
   }
 
-  /* 🔥 Control bar fix */
-  .dynamic-dropdown-content > div {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  /* 🔥 Buttons mobile friendly */
-  .dynamic-dropdown-content button {
-    font-size: 11px;
-    padding: 5px 8px;
-    border-radius: 15px;
-  }
-
-  /* 🔥 Search box */
-  .dropdown-search-box {
-    font-size: 13px;
-    padding: 10px 35px 10px 10px;
-  }
-
-  /* 🔥 List items */
   .dynamic-dropdown-content label {
-    font-size: 12px;
     padding: 10px;
   }
-
-  .dropdown-controlBar {
-    display: flex !important;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-  }
-
-  .dropdown-controlBar::-webkit-scrollbar {
-    display: none;
-  }
-
-  .dropdown-controlBar label {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 11px;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-
-  .dropdown-controlBar button {
-    width: auto !important;
-    display: inline-block;
-    font-size: 10px;
-    padding: 10px 14px;
-    border-radius: 12px;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
 }
-
-/*Dynamic dropdown ended*/
