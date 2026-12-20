@@ -2,12 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#1f2b47" />
     <link rel="icon" type="image/png" sizes="32x32" href="favicon.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="favicon.png" />
     <title>Gaurang Gurukul Services App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
 
     <link rel="stylesheet" href="StylesCommon.css" />
+    <link rel="stylesheet" href="StylesTable.css" />
     <link rel="stylesheet" href="SytlesSpecificShowTaskList.css" />
     <link rel="stylesheet" href="StyleDynamicDropdown.css" />
     <link rel="stylesheet" href="StyleRefreshButton.css" />
@@ -23,8 +34,82 @@
   </head>
   <body>
     <div class="primaryContainerDiv">
+      <header class="app-header">
+        <div class="app-header__inner">
+          <div class="brand">
+            <span class="brand__logo" aria-hidden="true">
+              <img src="Assests/logo.png" alt="" />
+            </span>
+            <span class="brand__text">
+              <span class="brand__name">Gaurang Gurukul</span>
+              <span class="brand__tag" id="headerBrandTag">Services App</span>
+            </span>
+          </div>
+
+          <button
+            type="button"
+            class="header-back"
+            id="headerBackBtn"
+            onclick="goBackToAppHome()"
+            aria-label="Back to Home"
+            hidden
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
+            <span class="header-back__label"><span class="header-back__extra">Back to </span>Home</span>
+          </button>
+
+          <div class="user-menu" id="headerUserMenu" hidden>
+            <button
+              type="button"
+              class="user-menu__trigger"
+              id="headerUserTrigger"
+              aria-label="Account menu"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="headerUserDropdown"
+              onclick="toggleHeaderUserMenu()"
+            >
+              <span class="user-menu__avatar" aria-hidden="true"></span>
+              <span class="user-menu__text">
+                <span class="user-menu__name" id="headerUserName"></span>
+                <span class="user-menu__role" id="headerUserRole"></span>
+              </span>
+              <svg class="user-menu__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+
+            <div class="user-menu__dropdown" id="headerUserDropdown">
+              <div class="user-menu__info">
+                <span class="user-menu__avatar" aria-hidden="true"></span>
+                <span class="user-menu__info-text">
+                  <span class="user-menu__info-name" id="headerUserInfoName"></span>
+                  <span class="user-menu__info-role" id="headerUserInfoRole"></span>
+                </span>
+              </div>
+              <button type="button" class="user-menu__logout" onclick="onLogoutClick()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg>
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
       <div id="loadingSpinner" style="display: none">
-        <div class="spinner"></div>
+        <!-- thin progress line along the top of the page -->
+        <span class="loader-topbar" aria-hidden="true"></span>
+        <div class="loader" role="status" aria-live="polite">
+          <div class="loader__ring" aria-hidden="true">
+            <span class="loader__logo">
+              <img src="Assests/logo.png" alt="" />
+            </span>
+          </div>
+          <p class="loader__text">
+            Please wait<span class="loader__dots" aria-hidden="true"
+              ><i></i><i></i><i></i
+            ></span>
+          </p>
+          <span class="loader__bar" aria-hidden="true"></span>
+        </div>
       </div>
       <div class="infoPopup" id="successPopup">
         <div class="infoPopup-content">
@@ -49,7 +134,7 @@
           <div class="infoPopup-icon info"></div>
           <h2 class="infoPopup-heading info">Information</h2>
           <div id="infoMessage" class="infoPopup-message"></div>
-          <button class="blue" onclick="CLOSE_INFO_POPUP('infoPopup')">
+          <button class="green" onclick="CLOSE_INFO_POPUP('infoPopup')">
             OKAY
           </button>
         </div>
@@ -101,7 +186,7 @@
           id="verificationGridSubPopup"
         >
           <img
-            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
+            src="Assests/logo.png"
             alt="School Logo"
           />
           <div
@@ -121,19 +206,31 @@
 
       <div class="popup" style="display: flex" id="passwordPopup">
         <div class="popup-content scrollable-content">
-          <img
-            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
-            alt="School Logo"
-          />
+          <img src="Assests/logo.png" alt="School Logo" />
 
           <h2>Gurukul Service Management App</h2>
 
-          <input
-            type="text"
-            id="passworTxtBox"
-            placeholder="Password"
-            required
-          />
+          <div id="password-field" class="field has-icon float">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+            <input
+              type="password"
+              id="passworTxtBox"
+              placeholder=" "
+              autocomplete="current-password"
+              required
+            />
+            <label for="passworTxtBox" class="float-label">Password</label>
+            <button
+              type="button"
+              class="pw-toggle"
+              onclick="togglePasswordVisibility()"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              <svg class="pw-toggle__show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
+              <svg class="pw-toggle__hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.1-5.9M9.9 5.2A9.1 9.1 0 0 1 12 5c6.5 0 10 7 10 7a18.6 18.6 0 0 1-2.2 3.2M14.1 14.1a3 3 0 0 1-4.2-4.2" /><path d="m2 2 20 20" /></svg>
+            </button>
+          </div>
           <div class="button-row">
             <button
               class="red"
@@ -142,7 +239,7 @@
               Reset
             </button>
             <button class="green" id="submitPassBtn" onclick="submitPass()">
-              Submit
+              Login
             </button>
           </div>
         </div>
@@ -150,130 +247,202 @@
 
       <div class="popup" id="menuPopup">
         <div class="popup-content scrollable-content">
-          <img
-            src="https://drive.google.com/thumbnail?id=15-SQ9oW0U2eX2vsWmyxvmhwu9Q1QgOZm&sz=w500"
-            alt="School Logo"
-          />
-          <div class="flex">
-            <div class="user-info-block" style="display: none"></div>
+          <img src="Assests/logo.png" alt="School Logo" />
+          <div class="user-info-block" style="display: none"></div>
 
-            <button
-              class="green"
-              style="display: none"
-              id="serviceOwnerBtn"
-              onclick="serviceOwnerCheckListClick()"
-            >
-              Service Owner Check List
-            </button>
-            <button
-              class="green"
-              onclick="populateDataReview()"
-              style="display: none"
-            >
-              Reviewer Check List
-            </button>
+          <h2>Services Dashboard</h2>
 
-            <div>
-              <button
-                class="yellow"
-                onclick="
-                  window.location.href =
-                    'https://taskmanager.gauranggurukul.org/'
-                "
-              >
-                Task Tracker App
+          <button
+            class="quick-link"
+            style="display: none"
+            id="serviceOwnerBtn"
+            onclick="serviceOwnerCheckListClick()"
+          >
+            <span class="quick-link__icon quick-link__icon--leaf" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8" /><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9" /></svg>
+            </span>
+            <span class="quick-link__name">Service Owner Check List</span>
+            <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
+          </button>
+          <button
+            class="quick-link"
+            onclick="populateDataReview()"
+            style="display: none"
+          >
+            <span class="quick-link__icon quick-link__icon--teal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8" /><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9" /></svg>
+            </span>
+            <span class="quick-link__name">Reviewer Check List</span>
+            <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
+          </button>
+
+          <button
+            class="quick-link"
+            onclick="
+              window.location.href = 'https://taskmanager.gauranggurukul.org/'
+            "
+          >
+            <span class="quick-link__icon quick-link__icon--gold" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="m9 14 2 2 4-4" /></svg>
+            </span>
+            <span class="quick-link__name">Task Tracker App</span>
+            <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
+          </button>
+
+          <div class="accordion-container">
+            <div class="accordion-item">
+              <button class="accordion-header menu-group__header">
+                <span class="quick-link__icon quick-link__icon--blue" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
+                </span>
+                <span class="menu-group__text">
+                  <span class="menu-group__title">Invigilation Service</span>
+                  <span class="menu-group__sub">Leaves, free classes, student details</span>
+                </span>
+                <span class="icon">▶</span>
               </button>
-            </div>
-
-            <div class="accordion-container">
-              <div class="accordion-item">
-                <button class="accordion-header">
-                  Invigilation Service
-                  <span class="icon">▶</span>
-                </button>
-                <div class="accordion-content">
-                  <button class="green" onclick="getStudentDetails(1)">
-                    Check Students on Leave
+              <div class="accordion-content">
+                <div class="question-grid">
+                  <button class="quick-link" onclick="getStudentDetails(1)">
+                    <span class="quick-link__icon quick-link__icon--blue" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+                    </span>
+                    <span class="quick-link__name">Check Students on Leave</span>
+                    <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
                   </button>
 
-                  <button class="green" onclick="openFreeSlotsWindow()">
-                    Check Free Classes
+                  <button class="quick-link" onclick="openFreeSlotsWindow()">
+                    <span class="quick-link__icon quick-link__icon--teal" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>
+                    </span>
+                    <span class="quick-link__name">Check Free Classes</span>
+                    <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
                   </button>
 
-                  <button class="green" onclick="getStudentDetails()">
-                    Check Student Details
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="accordion-container">
-              <div class="accordion-item">
-                <button class="accordion-header">
-                  Hostel Residents Attendance System
-                  <span class="icon">▶</span>
-                </button>
-                <div class="accordion-content">
-                  <button class="green" onclick="openAttendanceWindow(1)">
-                    Current Hostel Residents
-                  </button>
-
-                  <button class="green" onclick="openAttendanceWindow()">
-                    Student Attendance
+                  <button class="quick-link" onclick="getStudentDetails()">
+                    <span class="quick-link__icon quick-link__icon--leaf" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+                    </span>
+                    <span class="quick-link__name">Check Student Details</span>
+                    <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
                   </button>
                 </div>
               </div>
             </div>
+          </div>
 
-            <div class="accordion-container">
-              <div class="accordion-item">
-                <button class="accordion-header">
-                  Hostel Residents Checkout System
-                  <span class="icon">▶</span>
+          <div class="accordion-container">
+            <div class="accordion-item">
+              <button class="accordion-header menu-group__header">
+                <span class="quick-link__icon quick-link__icon--leaf" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" /><path d="m9 14 2 2 4-4" /></svg>
+                </span>
+                <span class="menu-group__text">
+                  <span class="menu-group__title">Hostel Residents Attendance System</span>
+                  <span class="menu-group__sub">Current residents, attendance</span>
+                </span>
+                <span class="icon">▶</span>
+              </button>
+              <div class="accordion-content">
+                <div class="question-grid">
+                  <button class="quick-link" onclick="openAttendanceWindow(1)">
+                    <span class="quick-link__icon quick-link__icon--blue" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" /><path d="M9 21v-7h6v7" /></svg>
+                    </span>
+                    <span class="quick-link__name">Current Hostel Residents</span>
+                    <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
+                  </button>
+
+                  <button class="quick-link" onclick="openAttendanceWindow()">
+                    <span class="quick-link__icon quick-link__icon--leaf" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                    </span>
+                    <span class="quick-link__name">Student Attendance</span>
+                    <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-container">
+            <div class="accordion-item">
+              <button class="accordion-header menu-group__header">
+                <span class="quick-link__icon quick-link__icon--teal" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg>
+                </span>
+                <span class="menu-group__text">
+                  <span class="menu-group__title">Hostel Residents Checkout System</span>
+                  <span class="menu-group__sub">Checkout requests</span>
+                </span>
+                <span class="icon">▶</span>
+              </button>
+              <div class="accordion-content">
+                <button
+                  class="quick-link"
+                  id="hostelCheckoutRequestBtn"
+                  onclick="hcrStudentEntryBtnClick()"
+                >
+                  <span class="quick-link__icon quick-link__icon--teal" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg>
+                  </span>
+                  <span class="quick-link__name">Hostelers Checkout Request</span>
+                  <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
                 </button>
-                <div class="accordion-content">
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-container">
+            <div class="accordion-item">
+              <button class="accordion-header menu-group__header">
+                <span class="quick-link__icon quick-link__icon--gold" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+                </span>
+                <span class="menu-group__text">
+                  <span class="menu-group__title">Administration</span>
+                  <span class="menu-group__sub">Leave applications, gate pass</span>
+                </span>
+                <span class="icon">▶</span>
+              </button>
+              <div class="accordion-content">
+                <div class="question-grid">
                   <button
-                    class="green"
-                    id="hostelCheckoutRequestBtn"
-                    onclick="hcrStudentEntryBtnClick()"
-                  >
-                    Hostelers Checkout Request
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <div class="accordion-item">
-                <button class="accordion-header">
-                  Administration
-                  <span class="icon">▶</span>
-                </button>
-                <div class="accordion-content">
-                  <button
-                    class="green"
+                    class="quick-link"
                     id="hostelLeaves"
                     onclick="launchLeavesContainer()"
                   >
-                    Hostelers Leaves Application
+                    <span class="quick-link__icon quick-link__icon--gold" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h5" /></svg>
+                    </span>
+                    <span class="quick-link__name">Hostelers Leaves Application</span>
+                    <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
                   </button>
                   <button
-                    class="green"
+                    class="quick-link"
                     onclick="openGatePassWindow()"
                     style="display: none"
                     id="adminBlock"
                   >
-                    Student Gate Pass Approval
+                    <span class="quick-link__icon quick-link__icon--blue" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /><path d="m9 12 2 2 4-4" /></svg>
+                    </span>
+                    <span class="quick-link__name">Student Gate Pass Approval</span>
+                    <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
                   </button>
                 </div>
               </div>
             </div>
-
-            <button class="green" onclick="contacts()" style="display: none">
-              Contacts
-            </button>
-            <button class="red" onclick="onLogoutClick()">Logout</button>
           </div>
+
+          <button class="quick-link" onclick="contacts()" style="display: none">
+            <span class="quick-link__icon quick-link__icon--teal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z" /></svg>
+            </span>
+            <span class="quick-link__name">Contacts</span>
+            <span class="quick-link__chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span>
+          </button>
+          <button class="red" onclick="onLogoutClick()">Logout</button>
         </div>
       </div>
 

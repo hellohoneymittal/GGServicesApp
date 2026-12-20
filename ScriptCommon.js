@@ -1,6 +1,6 @@
 function renderMenus(roleData) {
-  SHOW_BUTTON_BY_ADMIN_ROLE("adminBlock", "Hostel Incharge Role", roleData);
-  SHOW_BUTTON_BY_ADMIN_ROLE("hostelLeaves", "Hostel Incharge Role", roleData);
+  SET_ADMIN_TILE_ACCESS("adminBlock", "Hostel Incharge Role", roleData);
+  SET_ADMIN_TILE_ACCESS("hostelLeaves", "Hostel Incharge Role", roleData);
 
   SHOW_SPECIFIC_DIV("menuPopup");
   SET_USER_NAME_ON_SCREEN(selectedUser?.name);
@@ -44,6 +44,51 @@ async function INIT_POPUPS() {
 document.addEventListener("DOMContentLoaded", async function () {
   await INIT_POPUPS();
 });
+
+// Mobile keyboard: keep the focused field visible and the screen scrollable.
+// Android shrinks the page itself (interactive-widget=resizes-content in the
+// viewport meta). iOS does not, so the keyboard height is measured with
+// visualViewport and exposed as --kb-inset, which lifts the bottom of every
+// .popup screen above the keyboard.
+(function setupMobileKeyboard() {
+  const root = document.documentElement;
+  const vv = window.visualViewport;
+
+  function updateKeyboardInset() {
+    if (!vv) return;
+    const inset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    // small differences are browser toolbars, not the keyboard
+    const keyboard = inset > 120 ? inset : 0;
+    root.style.setProperty("--kb-inset", `${keyboard}px`);
+    root.classList.toggle("keyboard-open", keyboard > 0);
+  }
+
+  if (vv) {
+    vv.addEventListener("resize", updateKeyboardInset);
+    vv.addEventListener("scroll", updateKeyboardInset);
+  }
+
+  // Fields that bring up the keyboard
+  const TYPING_FIELDS =
+    'input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]), textarea';
+
+  document.addEventListener("focusin", function (event) {
+    const field = event.target;
+    if (!(field instanceof Element) || !field.matches(TYPING_FIELDS)) return;
+    if (!field.closest(".popup")) return;
+
+    // wait for the keyboard to finish opening, then bring the field into
+    // view; live search boxes go to the top so their suggestions fit below
+    setTimeout(() => {
+      updateKeyboardInset();
+      const search = field.closest(".liveSearchContainer");
+      (search || field).scrollIntoView({
+        block: search ? "start" : "center",
+        behavior: "smooth",
+      });
+    }, 300);
+  });
+})();
 
 function formatDuration(startTimestamp, endTimestamp) {
   // Calculate the difference in milliseconds
@@ -703,6 +748,9 @@ function SHOW_SPECIFIC_DIV(divId) {
     popup.style.display = "none";
   });
 
+  // Header: signed-in user on home, screen name and Back inside a screen
+  if (typeof updateHeaderUser === "function") updateHeaderUser(divId);
+
   // Show the specific div with the provided divId
   const targetDiv = document.getElementById(divId);
   if (targetDiv) {
@@ -957,8 +1005,6 @@ function SHOW_CONFIRMATION_GRID_POPUP(
 
   // Create the table element and headers dynamically
   const table = document.createElement("table");
-  table.style.width = "100%";
-  table.style.borderCollapse = "collapse";
 
   const thead = document.createElement("thead");
   thead.id = "confirmationGridTHead";
@@ -968,9 +1014,6 @@ function SHOW_CONFIRMATION_GRID_POPUP(
   columnNames.forEach((column) => {
     const th = document.createElement("th");
     th.textContent = column.displayName; // Use displayName for the header
-    th.style.border = "1px solid #ddd";
-    th.style.padding = "8px";
-    th.style.textAlign = "left";
     headerRow.appendChild(th);
   });
   thead.appendChild(headerRow);
@@ -987,8 +1030,6 @@ function SHOW_CONFIRMATION_GRID_POPUP(
     columnNames.forEach((column) => {
       const td = document.createElement("td");
       td.textContent = item[column.actualName] ? item[column.actualName] : ""; // Use actualName to access the data
-      td.style.border = "1px solid #ddd";
-      td.style.padding = "8px";
       row.appendChild(td);
     });
 
@@ -1690,6 +1731,36 @@ async function DB_CLEAR(dbName = "AppDB", storeName = "store") {
   });
 }
 
+// Admin-only menu tile: always shown, so its group is never empty, but
+// locked for everyone else. A locked tile does not open; tapping it says why.
+function SET_ADMIN_TILE_ACCESS(buttonId, roleKey, roleObj) {
+  const tile = document.getElementById(buttonId);
+  if (!tile) return;
+
+  const userRoleValue = roleObj?.[roleKey]?.toString().trim().toLowerCase();
+  const isAdmin = !!userRoleValue && userRoleValue.includes("admin");
+
+  tile.style.display = "";
+  tile.classList.toggle("is-locked", !isAdmin);
+  tile.setAttribute("aria-disabled", String(!isAdmin));
+  tile.title = isAdmin ? "" : "Only for Hostel Incharge (Admin)";
+}
+
+// Capture phase: runs before the tile's own onclick, which never fires
+document.addEventListener(
+  "click",
+  function (event) {
+    const tile = event.target.closest?.(".quick-link.is-locked");
+    if (!tile) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    SHOW_INFO_POPUP(
+      "This option is only for the Hostel Incharge (Admin).\nPlease contact the admin if you need access.",
+    );
+  },
+  true,
+);
+
 function SHOW_BUTTON_BY_ADMIN_ROLE(buttonId, roleKey, roleObj) {
   const button = document.getElementById(buttonId);
   if (!button) return;
@@ -1937,8 +2008,15 @@ function CREATE_MULTI_SELECT_DROPDOWN_WITH_CATEGORY_WITH_KEYFILTER({
   // =============================
   // CATEGORY LOOP (UPDATED)
   // =============================
+  // All categories sit in one list, so with the category view off every
+  // item can flow through a single grid (see StyleDynamicDropdown.css)
+  const categoryList = document.createElement("div");
+  categoryList.classList.add("dropdown-category-list");
+  dropdownContent.appendChild(categoryList);
+
   categories.forEach((category) => {
     const catDiv = document.createElement("div");
+    catDiv.classList.add("dropdown-category");
 
     const catHeader = document.createElement("div");
     catHeader.classList.add("dropdown-category-header");
@@ -2058,14 +2136,14 @@ function CREATE_MULTI_SELECT_DROPDOWN_WITH_CATEGORY_WITH_KEYFILTER({
       // ==============================
 
       label.appendChild(checkbox);
-      label.appendChild(document.createTextNode(` ${displayText}`));
+      label.appendChild(STUDENT_LABEL_NODE(displayText));
 
       catItems.appendChild(label);
     });
 
     catDiv.appendChild(catHeader);
     catDiv.appendChild(catItems);
-    dropdownContent.appendChild(catDiv);
+    categoryList.appendChild(catDiv);
   });
 
   // =============================
@@ -2447,6 +2525,8 @@ function CREATE_MULTI_SELECT_DROPDOWN_WITH_CATEGORY_WITH_KEYFILTER({
         ".dropdown-category-items",
       );
 
+      dropdownContent.classList.toggle("is-flat", !this.checked);
+
       if (this.checked) {
         allHeaders.forEach((h) => (h.style.display = "flex"));
 
@@ -2523,6 +2603,39 @@ function GET_KEY_FILTERS(data, keys) {
   });
 
   return result;
+}
+
+// "20250021_Milind Bhardwaj" -> ID chip + name. The "_" stays in the text
+// (hidden with CSS), so innerText — used by search and copy — is unchanged.
+function ESCAPE_HTML(value) {
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    (ch) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        ch
+      ],
+  );
+}
+
+function STUDENT_LABEL_HTML(text) {
+  const value = String(text ?? "").trim();
+  const match = value.match(/^(\d{4,})_(.+)$/);
+  if (!match) {
+    return `<span class="stu-label"><span class="stu-name">${ESCAPE_HTML(value)}</span></span>`;
+  }
+  return (
+    `<span class="stu-label">` +
+    `<span class="stu-id">${ESCAPE_HTML(match[1])}</span>` +
+    `<span class="stu-sep">_</span>` +
+    `<span class="stu-name">${ESCAPE_HTML(match[2])}</span>` +
+    `</span>`
+  );
+}
+
+function STUDENT_LABEL_NODE(text) {
+  const holder = document.createElement("span");
+  holder.innerHTML = STUDENT_LABEL_HTML(text);
+  return holder.firstElementChild;
 }
 
 function SET_DIV_TITLE(popupId, titleText) {

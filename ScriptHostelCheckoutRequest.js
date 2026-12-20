@@ -1023,52 +1023,74 @@ function renderAccordionGroups() {
     </div>
 
     ${groupData
-      .map(
-        (grp, index) => `
+      .map((grp, index) => {
+        // Status of each student, and how many of the group are in each
+        const statusClassOf = (status) =>
+          status === "Requested"
+            ? "status-requested"
+            : status === "Checked In"
+              ? "status-checkedin"
+              : status === "Checked Out"
+                ? "status-checkedout"
+                : "";
+
+        const statusCounts = {};
+        grp.members.forEach((member) => {
+          const status = member.currentStatus || "";
+          if (status) statusCounts[status] = (statusCounts[status] || 0) + 1;
+        });
+
+        const summary = Object.entries(statusCounts)
+          .map(
+            ([status, count]) => `
+              <span class="group-summary-chip ${statusClassOf(status)}">
+                ${count} ${ESCAPE_HTML(status)}
+              </span>`,
+          )
+          .join("");
+
+        return `
         <div class="group-card">
 
           <div class="group-header" onclick="toggleGroup(this)">
-            <div>
-              ${grp.group}
-              <span class="group-count">(${grp.members.length})</span>
+            <span class="group-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+            </span>
+
+            <div class="group-header-text">
+              <div class="group-title">${ESCAPE_HTML(grp.group)}</div>
+              <div class="group-summary">
+                <span class="group-count">${grp.members.length} ${grp.members.length === 1 ? "student" : "students"}</span>
+                ${summary}
+              </div>
             </div>
 
-            <span class="group-icon">⌄</span>
+            <span class="group-icon" aria-hidden="true"></span>
           </div>
 
           <div class="group-body">
             <ul class="group-list">
 
               ${grp.members
-                .map((member) => {
-                  let statusClass = "";
-
-                  if (member.currentStatus === "Requested") {
-                    statusClass = "status-requested";
-                  } else if (member.currentStatus === "Checked In") {
-                    statusClass = "status-checkedin";
-                  } else if (member.currentStatus === "Checked Out") {
-                    statusClass = "status-checkedout";
-                  }
-
-                  return `
+                .map(
+                  (member) => `
                     <li>
-                      ${member.englishName}
+                      ${STUDENT_LABEL_HTML(member.englishName)}
 
-                      <span class="group-item-status-badge ${statusClass}">
-                        ${member.currentStatus}
+                      <span class="group-item-status-badge ${statusClassOf(member.currentStatus)}">
+                        ${ESCAPE_HTML(member.currentStatus)}
                       </span>
                     </li>
-                  `;
-                })
+                  `,
+                )
                 .join("")}
 
             </ul>
           </div>
 
         </div>
-      `,
-      )
+      `;
+      })
       .join("")}
   `;
 }
