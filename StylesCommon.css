@@ -67,15 +67,15 @@
   --page-bg:
     radial-gradient(
       900px 480px at 100% 0%,
-      rgba(74, 130, 194, 0.1),
+      rgba(232, 177, 48, 0.16),
       transparent 60%
     ),
     radial-gradient(
       800px 480px at 0% 100%,
-      rgba(234, 179, 8, 0.1),
+      rgba(246, 201, 74, 0.12),
       transparent 60%
     ),
-    #f3f5fa;
+    #fff9ed;
 
   --radius-sm: 10px;
   --radius: 14px;
@@ -648,15 +648,25 @@ button.quick-link[style*="display: inline-block"] {
   height: 100%;
 }
 
-/* Hover: the tile lifts, its icon fills with colour and the chevron nudges */
-button.quick-link:not(:disabled):hover {
+/* Hover, focus and selected states make the active menu tile easy to spot */
+button.quick-link.is-selected,
+button.quick-link:not(:disabled):hover,
+button.quick-link:not(:disabled):focus-visible {
   filter: none;
-  border-color: var(--brand-200);
+  color: var(--brand-800);
+  background: var(--brand-50);
+  border-color: var(--brand-500);
   box-shadow: var(--shadow);
   transform: translateY(-2px);
 }
 
+button.quick-link.is-selected .quick-link__name {
+  color: var(--brand-800);
+}
+
 button.quick-link:not(:disabled):active {
+  background: var(--brand-100);
+  border-color: var(--brand-600);
   box-shadow: var(--shadow-sm);
   transform: translateY(0) scale(0.99);
 }
@@ -2145,7 +2155,7 @@ button.accordion-header:hover .icon {
   .popup {
     align-items: flex-start;
     padding: 0;
-    background: var(--surface);
+    background: var(--page-bg);
   }
 
   .popup-content {
