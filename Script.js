@@ -331,7 +331,13 @@ document.addEventListener(
   "click",
   function (event) {
     const tile = event.target.closest?.("#menuPopup .quick-link");
-    if (tile) currentAppTile = tile;
+    if (tile) {
+      document
+        .querySelector("#menuPopup .quick-link.is-selected")
+        ?.classList.remove("is-selected");
+      tile.classList.add("is-selected");
+      currentAppTile = tile;
+    }
   },
   true,
 );
