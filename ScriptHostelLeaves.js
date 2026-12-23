@@ -151,8 +151,8 @@ async function launchLeavesContainer() {
   submitBtn = document.getElementById("hostelLeavesSubmitBtn");
 
   resetBtn = document.getElementById("hostelLeavesResetBtn");
-  document.getElementById("hostelLeavessHeading_lbl").innerHTML =
-    selectedUser.name;
+  // document.getElementById("hostelLeavessHeading_lbl").innerHTML =
+  //   selectedUser.name;
 
   resetLeavesForm();
 
@@ -253,7 +253,7 @@ function initialiseRow(row, student) {
 
 function getRowData(student, row) {
   return {
-    name: student,
+    name: student.split(" Prabhuji")[0].split(" Mataji")[0],
 
     start: row.querySelector(".startDate").value,
 
