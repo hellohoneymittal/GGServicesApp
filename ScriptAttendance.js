@@ -192,8 +192,8 @@ async function openAttendanceWindow(view = 0) {
       return;
     }
 
-    document.getElementById("selectStudentsHeading_lbl").innerHTML =
-      selectedUser.name;
+    // document.getElementById("selectStudentsHeading_lbl").innerHTML =
+    //   selectedUser.name;
 
     document.getElementById("student-list").innerHTML =
       `Student List (${studentCount})`;
