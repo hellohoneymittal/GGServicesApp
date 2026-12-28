@@ -33,7 +33,7 @@ let slot_instructions = {
 };
 let time_slots = {
   Mon: {
-      
+    "19:30 - 23:00": "Sleeping Slot",  
     "04:00 - 05:30": "Wake up Slot",
     "05:35 - 06:40": "Morning Program Slot",
   },
